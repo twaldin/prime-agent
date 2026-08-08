@@ -150,6 +150,10 @@ export class AssistantMessageComponent extends Container {
 		const parts: string[] = [];
 		for (let i = 0; i < message.content.length; i++) {
 			const content = message.content[i];
+			if (content == null) {
+				parts.push(`${i}:null`);
+				continue;
+			}
 			if (content.type === "text") {
 				parts.push(`${i}:text:${content.text.trim() ? 1 : 0}`);
 			} else if (content.type === "thinking") {
@@ -184,6 +188,9 @@ export class AssistantMessageComponent extends Container {
 				continue;
 			}
 			const content = message.content[i];
+			if (content == null) {
+				continue;
+			}
 			const text =
 				content.type === "text" ? content.text.trim() : content.type === "thinking" ? content.thinking.trim() : "";
 			if (this.lastBlockTexts.get(i) !== text) {
@@ -200,7 +207,7 @@ export class AssistantMessageComponent extends Container {
 		this.lastBlockTexts.clear();
 
 		const hasVisibleContent = message.content.some(
-			(c) => (c.type === "text" && c.text.trim()) || (c.type === "thinking" && c.thinking.trim()),
+			(c) => c != null && ((c.type === "text" && c.text.trim()) || (c.type === "thinking" && c.thinking.trim())),
 		);
 
 		if (hasVisibleContent) {
@@ -210,6 +217,9 @@ export class AssistantMessageComponent extends Container {
 		// Render content in order
 		for (let i = 0; i < message.content.length; i++) {
 			const content = message.content[i];
+			if (content == null) {
+				continue;
+			}
 			if (content.type === "text" && content.text.trim()) {
 				// Assistant text messages with no background - trim the text
 				// Set paddingY=0 to avoid extra spacing before tool executions
@@ -222,7 +232,11 @@ export class AssistantMessageComponent extends Container {
 				// This avoids a superfluous blank line before separately-rendered tool execution blocks.
 				const hasVisibleContentAfter = message.content
 					.slice(i + 1)
-					.some((c) => (c.type === "text" && c.text.trim()) || (c.type === "thinking" && c.thinking.trim()));
+					.some(
+						(c) =>
+							c != null &&
+							((c.type === "text" && c.text.trim()) || (c.type === "thinking" && c.thinking.trim())),
+					);
 
 				if (this.hideThinkingBlock) {
 					// Show static thinking label when hidden
@@ -253,7 +267,7 @@ export class AssistantMessageComponent extends Container {
 			}
 		}
 
-		const hasToolCalls = message.content.some((c) => c.type === "toolCall");
+		const hasToolCalls = message.content.some((c) => c?.type === "toolCall");
 		this.hasToolCalls = hasToolCalls;
 		if (message.stopReason === "aborted") {
 			const abortMessage =
